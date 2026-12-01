@@ -22,7 +22,6 @@ type AddInput = Omit<QuoteItem, "qty"> & { qty?: number };
 type AppContextValue = {
   quote: QuoteItem[];
   quoteCount: number;
-  quoteTotal: number;
   addToQuote: (item: AddInput) => void;
   removeFromQuote: (key: string) => void;
   setQuoteQty: (key: string, qty: number) => void;
@@ -110,7 +109,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             ref: item.ref,
             label: item.label,
             meta: item.meta,
-            price: item.price,
             minutes: item.minutes,
             qty: quantity,
           },
@@ -140,13 +138,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const clearQuote = useCallback(() => setQuote([]), []);
 
   const quoteCount = quote.reduce((total, line) => total + line.qty, 0);
-  const quoteTotal = quote.reduce((total, line) => total + line.price * line.qty, 0);
 
   const value = useMemo<AppContextValue>(
     () => ({
       quote,
       quoteCount,
-      quoteTotal,
       addToQuote,
       removeFromQuote,
       setQuoteQty,
@@ -155,7 +151,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       openPalette: () => setPaletteOpen(true),
       toast,
     }),
-    [quote, quoteCount, quoteTotal, addToQuote, removeFromQuote, setQuoteQty, clearQuote, toast],
+    [quote, quoteCount, addToQuote, removeFromQuote, setQuoteQty, clearQuote, toast],
   );
 
   return (

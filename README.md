@@ -37,22 +37,30 @@ Opening hours are in `lib/site.ts`. `site.closures` is intentionally empty. Add 
 | Route | Purpose |
 | --- | --- |
 | `/` | Home: hero, categories, indicative inventory, services, workshop, brands, live slots, FAQ and visit band |
-| `/tyres` | Inventory with size, vehicle, type and brand filters, grid/list views and a fitment checker |
+| `/tyres` | Live catalogue with size, vehicle, type and brand filters, grid/list views and a fitment checker |
 | `/services` and `/services/[slug]` | Filterable service table and per-service records |
 | `/workshop` | Workshop details, directions, arrival steps and optional evidence |
-| `/book` | Four-step booking: service, vehicle, slot, contact |
-| `/faq` | Searchable FAQ |
+| `/book` | Redirects to the booking section on `/contact` |
+| `/faq` | Redirects to the FAQ section on `/contact` |
 | `/privacy`, `/terms`, `/refunds`, `/tyre-disposal` | Editorial policy documents |
-| `/admin` | Token-protected submission review (not linked in public navigation, `noindex`) |
-| `/contact` | Redirects to `/book` |
+| `/admin/login` | Supabase Auth email/password sign-in for internal tools (`noindex`) |
+| `/admin` | Supabase-session-protected submission review (`noindex`) |
+| `/admin/tyres` | Supabase-session-protected tyre catalogue editor (`noindex`) |
+| `/contact` | Contact details, four-step booking and searchable FAQ |
+| `/api/tyres` | `GET` the public catalogue, backed by Supabase Postgres or the local JSON fallback |
 | `/api/slots?days=14` | Deterministic slots, excluding saved bookings |
 | `/api/bookings` | `POST` booking intake with validation and rate limit |
 | `/api/enquiries` | `POST` quote intake with validation and rate limit |
-| `/api/admin/submissions` | `GET` protected submission list |
+| `/api/admin/login` | `POST` Supabase Auth sign-in that sets HTTP-only session cookies |
+| `/api/admin/signup` | `POST` creates another Supabase user; requires an existing signed-in session |
+| `/api/admin/logout` | `POST` signs out of Supabase Auth and clears session cookies |
+| `/api/admin/images` | `GET`/`POST` lists and uploads tyre images to Supabase Storage |
+| `/api/admin/submissions` | `GET` Supabase-session-protected submission list |
+| `/api/admin/tyres` | Supabase-session-protected `GET`, `POST` and `DELETE` catalogue editor API |
 | `/api/events` | `POST` privacy-friendly events, disabled by default |
 | `/api/health` | `GET` health check |
 
-Prices in the catalogue and service list are **indicative**. The workshop confirms stock, fitment and the final total before work starts. `lib/proof.ts` contains intentionally empty reviews, certifications and workshop-evidence arrays; add only supplied, verifiable material.
+The workshop confirms stock and fitment before work starts. Use the **Login** link in the black top bar, beside the hours, phone and WhatsApp details, to reach `/admin/login`. Any Supabase Auth user can reach the dashboard and protected APIs. Middleware refreshes the HTTP-only session cookies. Replace the indicative catalogue at `/admin/tyres`: records are read from and written to the Supabase `tyres` table through the server-only service-role key, seeded once on first read, and images can be uploaded to the public `tyre-images` storage bucket. Without that key the site falls back to `data/tyres.json` (override with `TYRE_DATA_FILE`) or the bundled seed, and only images in `public/images` can be selected. `lib/proof.ts` contains intentionally empty reviews, certifications and workshop-evidence arrays; add only supplied, verifiable material.
 
 ## Structure
 
@@ -61,14 +69,14 @@ app/                      App Router pages, handlers, metadata, sitemap, robots
 components/layout/        Utility bar, header, footer, analytics clicks, mobile action bar
 components/providers/     Quote state, drawer, palette and toast provider
 components/utilities/     Command palette, quote drawer, quote button, focus trap, toasts
-components/admin/         Token-protected submissions table
+components/admin/         Supabase sign-in form, protected submissions and tyre editor
 components/home/          Hero, categories, featured tyres, availability strip
 components/tyres/         Inventory browser, fitment checker
 components/services/      Service table, add-to-quote button
 components/booking/       Booking wizard
 components/faq/           Searchable FAQ
 components/schematics/    Inline SVG tyre and alignment diagrams
-lib/                      Site config, proofs, analytics, bookings, slots, persistence, notify, rate limit
+lib/                      Site config, proofs, analytics, bookings, slots, persistence, Supabase and Postgres helpers
 data/                     Created on first write: *.jsonl (gitignored)
 public/images/            Locally stored photography
 e2e/                      Playwright smoke and axe accessibility checks
@@ -81,13 +89,20 @@ Copy `.env.example` to `.env.local` and fill in only what applies.
 
 | Variable | Purpose |
 | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Canonical URLs, OG/Twitter metadata and sitemap |
-| `ADMIN_TOKEN` | Required for `/api/admin/submissions`. Without it the route returns 404; a wrong token returns 401 |
+| `NEXT_PUBLIC_SITE_URL` | Optional custom domain for canonical URLs, OG/Twitter metadata and sitemap; Vercel URL is detected automatically |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL, safe for the browser and middleware |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key, safe for the browser and middleware |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only key for tyre CRUD, image uploads and user creation |
+| `SUPABASE_STORAGE_BUCKET` | Public storage bucket for tyre images, default `tyre-images` |
+| `SUPABASE_DB_URL` | Optional legacy direct Postgres URL for scripts; the app uses the service-role HTTPS API |
+| `TYRE_DATA_FILE` | Optional local JSON fallback/seed path, default `./data/tyres.json` |
 | `NOTIFY_WEBHOOK_URL` | Optional non-sensitive submission summary webhook |
 | `NEXT_PUBLIC_ANALYTICS_ENABLED` | `true` enables `/api/events` and first-party events. Default `false` |
 | `BOOKING_DATA_FILE`, `QUOTE_DATA_FILE`, `EVENT_DATA_FILE` | Optional JSONL paths, default `./data/*.jsonl` |
 
-Submissions are appended as newline-delimited JSON (`data/bookings.jsonl`, `data/quotes.jsonl`, `data/events.jsonl`). Reads still accept a legacy `.json` array at the same path. Rate limits are five intake requests, thirty admin requests and sixty event requests per client per ten minutes.
+To make access live: set the Supabase URL, publishable key and server-only service-role key, then add a Supabase Auth user and sign in at `/admin/login`. Supabase Auth sets HTTP-only cookies that protect both pages and APIs, and middleware refreshes them. Server-side CRUD uses the service-role key over HTTPS and bypasses Row Level Security, so keep that value server-only. Sign out with the **Sign out** control in either admin page.
+
+Submissions are appended as newline-delimited JSON (`data/bookings.jsonl`, `data/quotes.jsonl`, `data/events.jsonl`). Reads still accept a legacy `.json` array at the same path. Rate limits are five intake requests, ten login attempts, five sign-up attempts, thirty dashboard requests and sixty event requests per client per ten minutes.
 
 The UI never claims a webhook notification happened unless the webhook returned successfully: it says the request is saved and offers a WhatsApp confirmation link. Events store only an event name, path, timestamp and random per-session id in `sessionStorage`, with no cookies and no personal fields.
 

@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { usd } from "@/lib/format";
 import { notifySubmission } from "@/lib/notify";
 import { appendRecord, resolveDataFile } from "@/lib/persistence";
 import { isRateLimited } from "@/lib/rate-limit";
@@ -14,7 +13,6 @@ const itemSchema = z.object({
   kind: z.enum(["tyre", "service"]),
   label: z.string().trim().min(1).max(160),
   qty: z.number().int().min(1).max(20),
-  price: z.number().finite().min(0).max(100000),
 });
 
 const enquirySchema = z.object({
@@ -76,15 +74,11 @@ export async function POST(request: Request) {
     );
   }
 
-  const indicativeTotal = record.items.reduce(
-    (total, item) => total + item.price * item.qty,
-    0,
-  );
   const { notified } = await notifySubmission({
     kind: "quote",
     reference: record.reference,
     receivedAt: record.createdAt,
-    summary: `${record.items.length} ${record.items.length === 1 ? "line" : "lines"}, indicative total ${usd(indicativeTotal)}.`,
+    summary: `${record.items.length} ${record.items.length === 1 ? "line" : "lines"}, details sent for workshop confirmation.`,
   });
 
   return NextResponse.json(
@@ -93,7 +87,7 @@ export async function POST(request: Request) {
       reference: record.reference,
       notified,
       whatsappHref: whatsappLink(
-        `Hello tyrespeed, I am following up on quote ${record.reference} (${record.items.length} ${record.items.length === 1 ? "line" : "lines"}). Please confirm stock and the final price.`,
+        `Hello tyrespeed, I am following up on quote ${record.reference} (${record.items.length} ${record.items.length === 1 ? "line" : "lines"}). Please confirm stock and the work scope.`,
       ),
     },
     { status: 201 },

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { hasProof, certifications, reviews, workshopEvidence } from "@/lib/proof";
+import { bookHref } from "@/lib/contact-links";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -100,7 +101,7 @@ export default function WorkshopPage() {
               <a href={site.phoneHref} className="workshop-contact-line data" data-track="call">
                 {site.phoneDisplay}
               </a>
-              <Link href="/book" className="workshop-contact-line text-link">
+              <Link href={bookHref()} className="workshop-contact-line text-link">
                 Book a slot
               </Link>
             </section>

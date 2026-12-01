@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { OutletStatus } from "@/components/layout/outlet-status";
 import { site } from "@/lib/site";
 
@@ -13,6 +14,8 @@ export function UtilityBar() {
           <a href={site.whatsappHref} target="_blank" rel="noreferrer" className="data" data-track="whatsapp">
             WhatsApp
           </a>
+          <span className="utility-sep" aria-hidden="true" />
+          <Link href="/admin/login">Login</Link>
         </div>
       </div>
     </nav>

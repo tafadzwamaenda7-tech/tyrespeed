@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useApp } from "@/components/providers/app-provider";
-import { inventory } from "@/lib/inventory";
+import type { TyreSku } from "@/lib/types";
 
 const featuredSkus = [
   "MI-20555R16-ES2",
@@ -12,15 +12,16 @@ const featuredSkus = [
   "DU-23565R16C-SP9",
 ];
 
-export function FeaturedTyres() {
+export function FeaturedTyres({ items }: { items: TyreSku[] }) {
   const { addToQuote } = useApp();
+  const preferred = featuredSkus
+    .map((sku) => items.find((entry) => entry.sku === sku))
+    .filter((item): item is TyreSku => Boolean(item));
+  const visible = (preferred.length > 0 ? preferred : items).slice(0, 4);
 
   return (
     <div className="tyre-rail">
-      {featuredSkus.map((sku) => {
-        const item = inventory.find((entry) => entry.sku === sku);
-        if (!item) return null;
-
+      {visible.map((item) => {
         const href = `/tyres?size=${encodeURIComponent(item.size)}`;
 
         return (
@@ -50,7 +51,6 @@ export function FeaturedTyres() {
                   ref: item.sku,
                   label: `${item.size} ${item.loadSpeed}, ${item.brand} ${item.pattern}`,
                   meta: `Fitted and balanced in about ${item.minutes} min`,
-                  price: item.price,
                   minutes: item.minutes,
                 })}
               >

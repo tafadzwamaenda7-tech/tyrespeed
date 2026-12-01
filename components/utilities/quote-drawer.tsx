@@ -3,13 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
-import { minutes, usd } from "@/lib/format";
+import { minutes } from "@/lib/format";
 import { whatsappLink } from "@/lib/site";
 import type { QuoteItem } from "@/lib/types";
 import { useFocusTrap } from "./use-focus-trap";
 
 const validityCopy =
-  "Prices are indicative. The workshop confirms stock, fitment and the final total before work starts.";
+  "The workshop confirms stock and fitment before work starts.";
 
 export function QuoteDrawer({
   open,
@@ -49,7 +49,6 @@ export function QuoteDrawer({
     else setConfirmation(null);
   }, [open]);
 
-  const subtotal = items.reduce((total, item) => total + item.price * item.qty, 0);
   const workshopMinutes = items.reduce(
     (total, item) => total + item.minutes * item.qty,
     0,
@@ -77,7 +76,6 @@ export function QuoteDrawer({
             kind: item.kind,
             label: item.label,
             qty: item.qty,
-            price: item.price,
           })),
           name: name.trim(),
           phone: phone.trim(),
@@ -107,7 +105,7 @@ export function QuoteDrawer({
         responseData.whatsappHref.startsWith("https://wa.me/")
           ? responseData.whatsappHref
           : whatsappLink(
-              `Hello tyrespeed, I am following up on quote ${reference}. Please confirm stock and the final price.`,
+              `Hello tyrespeed, I am following up on quote ${reference}. Please confirm stock and the work scope.`,
             );
 
       setConfirmation({
@@ -190,8 +188,8 @@ export function QuoteDrawer({
           ) : items.length === 0 ? (
             <div className="modal-soft">
               <p>
-                Nothing in the quote yet. Add a tyre size from the inventory or a service from the work table, then come
-                back here to send the list.
+                Nothing in the quote yet. Add a tyre size from the inventory or a service from the service list, then
+                come back here to send the list.
               </p>
               <p className="small">{validityCopy}</p>
             </div>
@@ -228,7 +226,6 @@ export function QuoteDrawer({
                     </button>
                   </div>
                 </div>
-                <p className="quote-line-price">{usd(item.price * item.qty)}</p>
               </div>
             ))
           )}
@@ -266,12 +263,6 @@ export function QuoteDrawer({
           <div className="status-item">
             <span className="muted">Estimated workshop time</span>
             <span className="status-value">{minutes(workshopMinutes)}</span>
-          </div>
-          <div className="status-item">
-            <span className="muted">Indicative subtotal</span>
-            <span className="status-value drawer-total" aria-live="polite">
-              {usd(subtotal)}
-            </span>
           </div>
           {!confirmation && (
             <button

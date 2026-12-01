@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { bookHref } from "@/lib/contact-links";
 import { nextSlots, slotLabel } from "@/lib/bookings";
 import type { Slot } from "@/lib/types";
 
@@ -13,12 +14,12 @@ export function AvailabilityRow({ slots }: { slots: Slot[] }) {
           <Link
             key={`${slot.date}-${slot.time}`}
             className="chip chip-slot"
-            href={`/book?slot=${slot.date}%7C${slot.time}`}
+            href={bookHref({ slot: `${slot.date}|${slot.time}` })}
           >
             {slotLabel(slot.date, slot.time)} bay {slot.bay}
           </Link>
         ))}
-        <Link href="/book" className="text-link slots-link">See the full schedule</Link>
+        <Link href={bookHref()} className="text-link slots-link">See the full schedule</Link>
       </div>
     </section>
   );

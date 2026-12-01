@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { bookHref } from "@/lib/contact-links";
 
 export default function NotFound() {
   return (
@@ -11,7 +12,7 @@ export default function NotFound() {
         <div className="row not-found-actions">
           <Link href="/" className="btn btn-accent">Home</Link>
           <Link href="/tyres" className="btn btn-outline">Tyre inventory</Link>
-          <Link href="/book" className="btn btn-outline">Book a slot</Link>
+          <Link href={bookHref()} className="btn btn-outline">Book a slot</Link>
         </div>
       </div>
     </div>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Search, X } from "lucide-react";
+import { bookHref } from "@/lib/contact-links";
 import { site } from "@/lib/site";
 import { useApp } from "@/components/providers/app-provider";
 import { SiteLogo } from "@/components/layout/site-logo";
@@ -105,7 +106,7 @@ export function SiteHeader() {
               <span>Search</span>{" "}
               <kbd>{shortcutHint}</kbd>
             </button>
-            <Link href="/book" className="btn btn-accent book-entry">Book</Link>
+            <Link href={bookHref()} className="btn btn-accent book-entry">Book</Link>
             <button
               ref={menuButtonRef}
               type="button"
@@ -201,7 +202,7 @@ export function SiteHeader() {
               >
                 Quote <span className="data" aria-live="polite">{quoteCount}</span>
               </button>
-              <Link href="/book" className="btn btn-accent btn-block" onClick={() => setMenuOpen(false)}>
+              <Link href={bookHref()} className="btn btn-accent btn-block" onClick={() => setMenuOpen(false)}>
                 Book a slot
               </Link>
             </div>

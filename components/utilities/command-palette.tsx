@@ -3,11 +3,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, CornerDownLeft, Search } from "lucide-react";
+import { bookHref, faqHref } from "@/lib/contact-links";
 import { faqs } from "@/lib/faqs";
 import { inventory, vehicles } from "@/lib/inventory";
 import { services } from "@/lib/services";
+import type { TyreSku } from "@/lib/types";
 import { trackEvent } from "@/lib/analytics";
-import { usd } from "@/lib/format";
 import { useFocusTrap } from "./use-focus-trap";
 
 type PaletteItem = {
@@ -31,8 +32,20 @@ export function CommandPalette({
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  const [catalogueItems, setCatalogueItems] = useState<TyreSku[]>(inventory);
 
   useFocusTrap(open, dialogRef, onClose);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/tyres", { cache: "no-store" })
+      .then((response) => response.json() as Promise<{ items?: TyreSku[] }>)
+      .then((body) => {
+        if (!cancelled && Array.isArray(body.items)) setCatalogueItems(body.items);
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     if (!open) {
@@ -48,26 +61,26 @@ export function CommandPalette({
     const goTo: PaletteItem[] = [
       { id: "home", group: "Go to", label: "Home", meta: "/", keywords: "home find tyres", action: () => router.push("/") },
       { id: "inventory", group: "Go to", label: "Full tyre inventory", meta: "/tyres", keywords: "tyres stock sizes sku", action: () => router.push("/tyres") },
-      { id: "services", group: "Go to", label: "Service list", meta: "/services", keywords: "services work prices", action: () => router.push("/services") },
+      { id: "services", group: "Go to", label: "Service list", meta: "/services", keywords: "services work fitting", action: () => router.push("/services") },
       { id: "workshop", group: "Go to", label: "Workshop details", meta: "/workshop", keywords: "workshop address hours equipment", action: () => router.push("/workshop") },
-      { id: "book", group: "Go to", label: "Book a slot", meta: "/book", keywords: "booking slot appointment time", action: () => router.push("/book") },
-      { id: "faq", group: "Go to", label: "Frequently asked questions", meta: "/faq", keywords: "faq questions help", action: () => router.push("/faq") },
+      { id: "book", group: "Go to", label: "Book a slot", meta: "/contact#book", keywords: "booking slot appointment time", action: () => router.push(bookHref()) },
+      { id: "faq", group: "Go to", label: "Frequently asked questions", meta: "/contact#faq", keywords: "faq questions help", action: () => router.push(faqHref()) },
     ];
 
     const serviceItems: PaletteItem[] = services.map((service) => ({
       id: `service-${service.slug}`,
       group: "Services",
       label: service.title,
-      meta: `${service.durationMin} min, ${usd(service.priceFrom)}`,
+      meta: `${service.durationMin} min`,
       keywords: `${service.title} ${service.symptom} ${service.category}`,
       action: () => router.push(`/services/${service.slug}`),
     }));
 
-    const tyreItems: PaletteItem[] = inventory.map((tyre) => ({
+    const tyreItems: PaletteItem[] = catalogueItems.map((tyre) => ({
       id: `tyre-${tyre.sku}`,
       group: "Tyres",
       label: `${tyre.size} ${tyre.loadSpeed}, ${tyre.brand} ${tyre.pattern}`,
-      meta: `${tyre.sku}, ${usd(tyre.price)}`,
+      meta: tyre.sku,
       keywords: `${tyre.size} ${tyre.sku} ${tyre.brand} ${tyre.pattern} ${tyre.vehicleType}`,
       action: () => router.push(`/tyres?size=${encodeURIComponent(tyre.size)}`),
     }));
@@ -87,11 +100,11 @@ export function CommandPalette({
       label: faq.question,
       meta: faq.category,
       keywords: `${faq.question} ${faq.answer} ${faq.category}`,
-      action: () => router.push(`/faq?q=${encodeURIComponent(faq.question)}`),
+      action: () => router.push(faqHref(faq.question)),
     }));
 
     return [...goTo, ...serviceItems, ...tyreItems, ...vehicleItems, ...faqItems];
-  }, [router]);
+  }, [router, catalogueItems]);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();

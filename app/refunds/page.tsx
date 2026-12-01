@@ -37,15 +37,15 @@ export default function RefundsPage() {
           <section id="refunds-payment" className="document-section" aria-labelledby="refunds-payment-heading">
             <h2 id="refunds-payment-heading">Payment</h2>
             <p>
-              tyrespeed does not take payment online. Amounts shown on the website are indicative. You pay at the
-              counter when you collect the vehicle, after the work and final price have been agreed.
+              tyrespeed does not take payment online. You pay at the counter when you collect the vehicle, after the
+              work has been agreed with you.
             </p>
           </section>
 
           <section id="refunds-approval" className="document-section" aria-labelledby="refunds-approval-heading">
             <h2 id="refunds-approval-heading">Work is approved first</h2>
             <p>
-              We explain the job, confirm stock and agree the price before work starts. If we find something that
+              We explain the job, confirm stock and agree the scope before work starts. If we find something that
               changes the scope, we tell you before continuing.
             </p>
           </section>

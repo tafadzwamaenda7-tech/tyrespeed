@@ -7,7 +7,6 @@ export const services: Service[] = [
     category: "Wheels",
     symptom: "New tyres, worn tread or a sidewall injury",
     durationMin: 35,
-    priceFrom: 12,
     summary: "Wheel off, rim checked, new tyre fitted, bead seated and bolts torqued to the vehicle figure.",
     fixes:
       "A tyre change is only as good as the fitment. We check the rim for bends and corrosion before the new tyre goes on, then torque the bolts to the manufacturer's figure rather than an air-gun setting.",
@@ -47,7 +46,6 @@ export const services: Service[] = [
     category: "Wheels",
     symptom: "Vibration through the steering wheel above 90 km/h",
     durationMin: 20,
-    priceFrom: 10,
     summary: "Old weights removed, assembly measured on a calibrated balancer, weights placed and the reading shown to you.",
     fixes:
       "Balancing corrects heavy spots in the tyre and wheel assembly. We remove the old weights, clean the rim where they sit and place new weights to suit the wheel design.",
@@ -87,7 +85,6 @@ export const services: Service[] = [
     category: "Alignment",
     symptom: "Steering pulls, crooked wheel or one edge wearing faster",
     durationMin: 75,
-    priceFrom: 45,
     summary: "Camber, caster and toe measured at all four corners, adjusted to the manufacturer spec and road-tested.",
     fixes:
       "Harare potholes and kerbs knock toe and camber out of spec. We measure all four corners before adjusting anything, inspect the suspension for wear and road-test the result.",
@@ -128,7 +125,6 @@ export const services: Service[] = [
     category: "Wheels",
     symptom: "Nail in the tread or pressure dropping overnight",
     durationMin: 25,
-    priceFrom: 18,
     summary: "Tyre removed, injury checked against the repair limits, patched from inside and rebalanced.",
     fixes:
       "We only repair small injuries in the centre of the tread. Sidewall and shoulder damage is not repairable, and we will say so before doing any work.",
@@ -168,7 +164,6 @@ export const services: Service[] = [
     category: "Diagnostics",
     symptom: "Pressure warning light on after a tyre change",
     durationMin: 20,
-    priceFrom: 25,
     summary: "Sensors scanned, pressures set cold, failed units identified and the relearn completed.",
     fixes:
       "A warning light after a tyre change is usually an unlearned sensor or a flat battery in the unit. We scan each sensor, report the readings and complete the relearn.",
@@ -208,7 +203,6 @@ export const services: Service[] = [
     category: "Diagnostics",
     symptom: "Squeal, longer stopping distance or a pulsing pedal",
     durationMin: 40,
-    priceFrom: 35,
     summary: "Pad and disc measured, caliper operation checked and the figures written on the job card.",
     fixes:
       "We measure pad thickness and disc wear at each wheel rather than guessing from noise. Any limit we find is written down with the reading.",
@@ -248,7 +242,6 @@ export const services: Service[] = [
     category: "Diagnostics",
     symptom: "Knock over bumps or uneven tyre wear",
     durationMin: 50,
-    priceFrom: 40,
     summary: "Bushes, ball joints, dampers and tie rods tested with the wheel loaded, then written into a short report.",
     fixes:
       "Uneven tyre wear is often a suspension part with play. We check each joint with the vehicle on the ramp before changing alignment angles.",
@@ -288,7 +281,6 @@ export const services: Service[] = [
     category: "Maintenance",
     symptom: "Front tyres worn at 30,000 km while the rear pair still has tread",
     durationMin: 30,
-    priceFrom: 20,
     summary: "Wheels moved to the vehicle's rotation pattern, torqued to spec and pressures reset.",
     fixes:
       "Rotation evens out wear between axles. We follow the pattern in the owner's manual, especially on directional tyres and vehicles with different front and rear sizes.",
@@ -328,7 +320,6 @@ export const services: Service[] = [
     category: "Maintenance",
     symptom: "Before a long trip or after hitting a kerb",
     durationMin: 15,
-    priceFrom: 12,
     summary: "Cold pressures set to the placard, tread measured at three points per tyre and date codes recorded.",
     fixes:
       "A short check catches low pressure and uneven wear before they cost you a tyre. We write the figures on the card so you have a baseline for the next visit.",
@@ -368,7 +359,6 @@ export const services: Service[] = [
     category: "Wheels",
     symptom: "Kerbed edges, corroded lips or a faded machined face",
     durationMin: 180,
-    priceFrom: 95,
     summary: "Wheel stripped, kerb damage filled, refinished to the original finish and balanced before refit.",
     fixes:
       "We refinish one wheel at a time so the set stays matched. The tyre is removed, the barrel masked and the finish rebuilt before balancing.",

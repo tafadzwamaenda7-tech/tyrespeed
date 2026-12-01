@@ -1,39 +1,13 @@
-import { timingSafeEqual } from "node:crypto";
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { guardUser } from "@/lib/admin-auth";
 import { readRecords, resolveDataFile } from "@/lib/persistence";
-import { isRateLimited } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function tokenMatches(supplied: string, expected: string): boolean {
-  const a = Buffer.from(supplied);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-
-function providedToken(request: Request): string {
-  const authorization = request.headers.get("authorization") ?? "";
-  const bearer = authorization.match(/^Bearer\s+(.+)$/i)?.[1];
-  return (bearer ?? request.headers.get("x-admin-token") ?? "").trim();
-}
-
-export async function GET(request: Request) {
-  const configured = process.env.ADMIN_TOKEN;
-  if (!configured) {
-    return NextResponse.json({ ok: false, error: "Not found." }, { status: 404 });
-  }
-
-  if (isRateLimited(request, { namespace: "admin", maxPerWindow: 30 })) {
-    return NextResponse.json(
-      { ok: false, error: "Too many requests. Wait a few minutes." },
-      { status: 429, headers: { "Retry-After": "600" } },
-    );
-  }
-
-  if (!tokenMatches(providedToken(request), configured)) {
-    return NextResponse.json({ ok: false, error: "Unauthorized." }, { status: 401 });
-  }
+export async function GET(request: NextRequest) {
+  const denied = await guardUser(request);
+  if (denied) return denied;
 
   const url = new URL(request.url);
   const type = url.searchParams.get("type") ?? "all";

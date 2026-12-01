@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { tyreSizes, vehicles } from "@/lib/inventory";
+import { vehicles } from "@/lib/inventory";
 
-export function FitmentBar() {
+export function FitmentBar({ sizes }: { sizes: string[] }) {
   const router = useRouter();
   const [vehicle, setVehicle] = useState("");
   const [size, setSize] = useState("");
@@ -41,7 +41,7 @@ export function FitmentBar() {
           onChange={(event) => setSize(event.target.value)}
         >
           <option value="">Any size</option>
-          {tyreSizes.map((item) => (
+          {sizes.map((item) => (
             <option key={item} value={item}>{item}</option>
           ))}
         </select>

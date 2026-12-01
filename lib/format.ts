@@ -1,7 +1,3 @@
-export function usd(amount: number): string {
-  return `USD$${amount.toLocaleString("en-US")}`;
-}
-
 export function minutes(total: number): string {
   if (total < 60) return `${total} min`;
   const hours = Math.floor(total / 60);

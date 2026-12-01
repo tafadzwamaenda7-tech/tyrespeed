@@ -3,7 +3,7 @@
 import { useApp } from "@/components/providers/app-provider";
 import type { Service } from "@/lib/types";
 
-export function AddServiceButton({ service }: { service: Pick<Service, "slug" | "title" | "durationMin" | "priceFrom"> }) {
+export function AddServiceButton({ service }: { service: Pick<Service, "slug" | "title" | "durationMin"> }) {
   const { addToQuote } = useApp();
 
   return (
@@ -16,7 +16,6 @@ export function AddServiceButton({ service }: { service: Pick<Service, "slug" | 
         ref: service.slug,
         label: service.title,
         meta: `${service.durationMin} min at the workshop`,
-        price: service.priceFrom,
         minutes: service.durationMin,
       })}
     >

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useApp } from "@/components/providers/app-provider";
 import { trackEvent } from "@/lib/analytics";
-import { dateLabel, usd } from "@/lib/format";
+import { dateLabel } from "@/lib/format";
 import { getService, services } from "@/lib/services";
 import { whatsappLink } from "@/lib/site";
 import type { Slot } from "@/lib/types";
@@ -222,7 +222,7 @@ export function BookingForm({
               aria-describedby={fieldErrors.service ? "book-service-error" : undefined}
             >
               {services.map((item) => (
-                <option key={item.slug} value={item.slug}>{item.title}, {item.durationMin} min, from {usd(item.priceFrom)}</option>
+                <option key={item.slug} value={item.slug}>{item.title}, {item.durationMin} min</option>
               ))}
             </select>
             {fieldErrors.service && <p className="field-error" id="book-service-error">{fieldErrors.service}</p>}
@@ -230,7 +230,7 @@ export function BookingForm({
               <div className="booking-soft">
                 <p className="booking-summary">{selectedService.summary}</p>
                 <p className="tiny">
-                  {selectedService.durationMin} min, from {usd(selectedService.priceFrom)}, {selectedService.category}
+                  {selectedService.durationMin} min, {selectedService.category}
                 </p>
               </div>
             )}

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
 type Submission = Record<string, unknown>;
 
@@ -37,23 +38,16 @@ function Row({ record, kind }: { record: Submission; kind: "booking" | "quote" }
 }
 
 export function AdminSubmissions() {
-  const [token, setToken] = useState("");
   const [type, setType] = useState("all");
   const [data, setData] = useState<ResponseBody | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function load(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!token.trim()) {
-      setError("Enter the admin token.");
-      return;
-    }
+  async function load() {
     setLoading(true);
     setError("");
     try {
       const response = await fetch(`/api/admin/submissions?type=${encodeURIComponent(type)}`, {
-        headers: { "x-admin-token": token.trim() },
         cache: "no-store",
       });
       const body = (await response.json()) as ResponseBody;
@@ -71,6 +65,11 @@ export function AdminSubmissions() {
     }
   }
 
+  useEffect(() => {
+    void load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [type]);
+
   const bookings = data?.bookings ?? [];
   const quotes = data?.quotes ?? [];
 
@@ -82,25 +81,17 @@ export function AdminSubmissions() {
       </header>
 
       <div className="document-layout">
-        <nav className="contents-rail" aria-label="Admin controls">
-          <p className="field-label">Admin</p>
-          <span className="muted small">Token is held only in this field and sent with the request.</span>
+        <nav className="contents-rail" aria-label="Dashboard controls">
+          <p className="field-label">CRUD dashboard</p>
+          <Link href="/admin/tyres" className="text-link">Edit tyre catalogue</Link>
+          <form action="/api/admin/logout" method="post">
+            <button type="submit" className="text-action">Sign out</button>
+          </form>
         </nav>
 
         <div className="document-body">
-          <form className="panel admin-form" onSubmit={load}>
+          <form className="panel admin-form" onSubmit={(event) => { event.preventDefault(); void load(); }}>
             <div className="panel-body admin-form-body">
-              <div className="field-group">
-                <label className="field-label" htmlFor="admin-token">Admin token</label>
-                <input
-                  id="admin-token"
-                  className="field"
-                  type="password"
-                  value={token}
-                  onChange={(event) => setToken(event.target.value)}
-                  autoComplete="off"
-                />
-              </div>
               <div className="field-group">
                 <label className="field-label" htmlFor="admin-type">Show</label>
                 <select
@@ -115,7 +106,7 @@ export function AdminSubmissions() {
                 </select>
               </div>
               <button type="submit" className="btn btn-accent" disabled={loading}>
-                {loading ? "Loading" : "Load submissions"}
+                {loading ? "Loading" : "Reload"}
               </button>
             </div>
           </form>

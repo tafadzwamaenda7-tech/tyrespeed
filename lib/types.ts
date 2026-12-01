@@ -7,7 +7,6 @@ export type QuoteItem = {
   label: string;
   meta: string;
   qty: number;
-  price: number;
   minutes: number;
 };
 
@@ -18,7 +17,26 @@ export type Slot = {
   bay: number;
 };
 
-export type VehicleType = "Car" | "SUV" | "Bakkie" | "Van";
+export type VehicleType =
+  | "Agricultural"
+  | "Commercial"
+  | "Forklift"
+  | "Mining & OTR"
+  | "Off Road"
+  | "Passenger"
+  | "Truck Rims"
+  | "Inner Tubes";
+
+export const vehicleTypeOptions = [
+  "Agricultural",
+  "Commercial",
+  "Forklift",
+  "Mining & OTR",
+  "Off Road",
+  "Passenger",
+  "Truck Rims",
+  "Inner Tubes",
+] as const satisfies readonly VehicleType[];
 
 export type TyreSku = {
   sku: string;
@@ -27,8 +45,6 @@ export type TyreSku = {
   size: string;
   loadSpeed: string;
   vehicleType: VehicleType;
-  price: number;
-  stock: number;
   fits: string;
   minutes: number;
   image: string;
@@ -51,24 +67,12 @@ export type Service = {
   category: ServiceCategory;
   symptom: string;
   durationMin: number;
-  priceFrom: number;
   summary: string;
   fixes: string;
   procedure: string[];
   checks: string[];
   measurements: { label: string; value: string }[];
   faqs: { question: string; answer: string }[];
-};
-
-export type Job = {
-  reference: string;
-  vehicle: string;
-  reportedIssue: string;
-  workCarriedOut: string;
-  partsUsed: string[];
-  total: number;
-  turnaround: string;
-  date: string;
 };
 
 export type Faq = {

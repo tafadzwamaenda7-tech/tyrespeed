@@ -14,6 +14,7 @@ export const site = {
   whatsappNumber: "2637736466184",
   whatsappDisplay: "0773 646 6184",
   whatsappHref: "https://wa.me/2637736466184",
+  facebookHref: "https://facebook.com",
   email: "hello@tyrespeed.co.zw",
   address: "20 McChlery Road, Eastlea, Harare",
   mapsHref:
@@ -30,7 +31,7 @@ export const site = {
     { label: "Find tyres", href: "/tyres" },
     { label: "Services", href: "/services" },
     { label: "Workshop", href: "/workshop" },
-    { label: "FAQ", href: "/faq" },
+    { label: "Contact", href: "/contact" },
   ],
   equipment: [
     "Guarded low-profile tyre changer",
@@ -59,12 +60,22 @@ export const site = {
     {
       title: "Pay on collection",
       detail:
-        "USD cash or card at the counter. The invoice lists parts, labour and the torque or alignment figures we recorded.",
+        "Cash or card at the counter. The invoice lists parts, labour and the torque or alignment figures we recorded.",
     },
   ],
 } as const;
 
-export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://tyrespeed.co.zw";
+function resolvedSiteUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (configured) return configured.replace(/\/$/, "");
+
+  const vercelHost = (process.env.NEXT_PUBLIC_VERCEL_URL ?? process.env.VERCEL_URL)?.trim();
+  if (vercelHost) return `https://${vercelHost.replace(/^https?:\/\//, "").replace(/\/$/, "")}`;
+
+  return "http://localhost:3000";
+}
+
+export const siteUrl = resolvedSiteUrl();
 
 /** WhatsApp deep link with a prefilled message. Never include personal details here. */
 export function whatsappLink(message: string): string {

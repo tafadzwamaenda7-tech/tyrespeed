@@ -56,7 +56,6 @@ export function ServiceTable({ initialCategory = "All" }: { initialCategory?: st
                     ref: service.slug,
                     label: service.title,
                     meta: `${service.durationMin} min at the workshop`,
-                    price: service.priceFrom,
                     minutes: service.durationMin,
                   })}
                 >

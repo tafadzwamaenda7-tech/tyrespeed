@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { guardUserPage } from "@/lib/admin-auth";
 import { AdminSubmissions } from "@/components/admin/admin-submissions";
 
 export const metadata: Metadata = {
@@ -8,6 +9,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function AdminPage() {
+export const dynamic = "force-dynamic";
+
+export default async function AdminPage() {
+  await guardUserPage("/admin");
   return <AdminSubmissions />;
 }

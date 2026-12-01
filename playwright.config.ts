@@ -3,6 +3,16 @@ import { defineConfig, devices } from "@playwright/test";
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://127.0.0.1:3000";
 
+// Admin CRUD tests run only with a separate test Supabase project. They must never
+// write to the live SUPABASE_DB_URL from .env.local.
+const supabaseE2EConfigured = Boolean(
+  process.env.NEXT_PUBLIC_SUPABASE_URL &&
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY &&
+    process.env.E2E_SUPABASE_EMAIL &&
+    process.env.E2E_SUPABASE_PASSWORD &&
+    process.env.E2E_SUPABASE_DB_URL,
+);
+
 // Prefer the locally installed Chrome so tests match what is on this machine.
 // CI falls back to the bundled Chromium installed by `playwright install`.
 const chromeCandidates = [
@@ -46,5 +56,13 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: false,
     timeout: 300_000,
+    env: {
+      TYRE_DATA_FILE: "./data/test-tyres.json",
+      NEXT_PUBLIC_SUPABASE_URL: supabaseE2EConfigured ? process.env.NEXT_PUBLIC_SUPABASE_URL ?? "" : "",
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: supabaseE2EConfigured
+        ? process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? ""
+        : "",
+      SUPABASE_DB_URL: supabaseE2EConfigured ? process.env.E2E_SUPABASE_DB_URL ?? "" : "",
+    },
   },
 });

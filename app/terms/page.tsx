@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 const sections = [
   { id: "terms-quotes", title: "Quote requests" },
   { id: "terms-bookings", title: "Bookings" },
-  { id: "terms-prices", title: "Prices and stock" },
+  { id: "terms-stock", title: "Stock and confirmation" },
   { id: "terms-work", title: "Work at the workshop" },
   { id: "terms-changes", title: "Changes and cancellation" },
 ];
@@ -39,7 +39,7 @@ export default function TermsPage() {
             <h2 id="terms-quotes-heading">Quote requests</h2>
             <p>
               A quote request is an enquiry, not a reservation of parts or a fixed offer. We use the details you send to
-              check what is available and reply with a confirmed total.
+              check what is available and reply with the confirmed details.
             </p>
           </section>
 
@@ -51,11 +51,10 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section id="terms-prices" className="document-section" aria-labelledby="terms-prices-heading">
-            <h2 id="terms-prices-heading">Prices and stock</h2>
+          <section id="terms-stock" className="document-section" aria-labelledby="terms-stock-heading">
+            <h2 id="terms-stock-heading">Stock and confirmation</h2>
             <p>
-              Prices shown in the catalogue and service list are indicative. The workshop confirms stock, fitment and
-              the final price before any work starts. Nothing is charged online.
+              The workshop confirms stock and fitment before any work starts. Nothing is charged online.
             </p>
           </section>
 

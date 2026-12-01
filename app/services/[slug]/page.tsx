@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { bookHref } from "@/lib/contact-links";
 import { AlignmentDiagram } from "@/components/schematics/alignment-diagram";
 import { AddServiceButton } from "@/components/services/add-service-button";
 import { getService, services } from "@/lib/services";
@@ -52,7 +53,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
         <p className="lede">{service.summary}</p>
         <div className="article-actions">
           <AddServiceButton service={service} />
-          <Link href={`/book?service=${service.slug}`} className="btn btn-accent btn-lg">Book this service</Link>
+          <Link href={bookHref({ service: service.slug })} className="btn btn-accent btn-lg">Book this service</Link>
         </div>
         <div className="row chip-row">
           <span className="chip">{service.category}</span>

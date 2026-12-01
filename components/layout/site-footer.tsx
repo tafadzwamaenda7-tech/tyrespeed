@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
+import { bookHref, faqHref } from "@/lib/contact-links";
 import { services } from "@/lib/services";
 import { SiteLogo } from "@/components/layout/site-logo";
 
@@ -39,8 +40,9 @@ export function SiteFooter() {
               <Link href="/tyres">Find tyres</Link>
               <Link href="/services">Services</Link>
               <Link href="/workshop">Workshop</Link>
-              <Link href="/book">Book a slot</Link>
-              <Link href="/faq">FAQ</Link>
+              <Link href="/contact">Contact</Link>
+              <Link href={bookHref()}>Book a slot</Link>
+              <Link href={faqHref()}>FAQ</Link>
             </div>
           </nav>
 

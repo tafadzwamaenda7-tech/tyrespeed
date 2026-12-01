@@ -7,8 +7,10 @@ import "@fontsource/barlow-condensed/latin-600.css";
 import "@fontsource/barlow-condensed/latin-700.css";
 import "./globals.css";
 import { AnalyticsClicks } from "@/components/layout/analytics-clicks";
+import { FloatingSocial } from "@/components/layout/floating-social";
 import { MobileActionBar } from "@/components/layout/mobile-action-bar";
 import { MotionEffects } from "@/components/layout/motion-effects";
+import { SiteChrome } from "@/components/layout/site-chrome";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { UtilityBar } from "@/components/layout/utility-bar";
@@ -84,13 +86,18 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <AnalyticsClicks />
         <AppProvider>
           <a href="#main" className="skip-link">Skip to content</a>
-          <UtilityBar />
-          <SiteHeader />
+          <SiteChrome>
+            <UtilityBar />
+            <SiteHeader />
+          </SiteChrome>
           <main id="main" className="main-content" tabIndex={-1}>
             {children}
           </main>
-          <SiteFooter />
-          <MobileActionBar />
+          <SiteChrome>
+            <SiteFooter />
+            <MobileActionBar />
+            <FloatingSocial />
+          </SiteChrome>
         </AppProvider>
       </body>
     </html>

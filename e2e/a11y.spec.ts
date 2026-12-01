@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { hydrated, openCommandPalette } from "./helpers";
 
-const pages = ["/", "/tyres", "/services", "/workshop", "/book", "/faq", "/privacy"];
+const pages = ["/", "/tyres", "/services", "/workshop", "/contact", "/privacy", "/admin/login"];
 const viewports = [
   { name: "1440", width: 1440, height: 900 },
   { name: "390", width: 390, height: 844 },

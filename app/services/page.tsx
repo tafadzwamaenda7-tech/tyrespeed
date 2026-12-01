@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { bookHref } from "@/lib/contact-links";
 import { AlignmentDiagram } from "@/components/schematics/alignment-diagram";
 import { ServiceTable } from "@/components/services/service-table";
 import { serviceCategories, services } from "@/lib/services";
@@ -26,15 +27,15 @@ export default function ServicesPage() {
             Every job is written up with the symptom, the steps we follow and the readings we took before you collect
             the vehicle.
           </p>
-          <Link href="/book" className="btn btn-accent btn-lg">Book a service</Link>
+          <Link href={bookHref()} className="btn btn-accent btn-lg">Book a service</Link>
         </div>
       </header>
 
       <div className="editorial-split">
         <div className="editorial-photo">
           <Image
-            src="/images/workshop-fitting.jpg"
-            alt="Workshop technician fitting a tyre onto a vehicle wheel"
+            src="/images/post-image-1-369x230.jpg"
+            alt="Tyre work in progress at the Eastlea workshop"
             fill
             sizes="(max-width: 900px) 100vw, 50vw"
             priority

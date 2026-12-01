@@ -4,14 +4,7 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useApp } from "@/components/providers/app-provider";
-import {
-  indicativeNotice,
-  inventory,
-  tyreBrands,
-  tyreSizes,
-  vehicleTypes,
-  vehicles,
-} from "@/lib/inventory";
+import { indicativeNotice, vehicles } from "@/lib/inventory";
 import type { TyreSku } from "@/lib/types";
 
 type View = "grid" | "list";
@@ -22,12 +15,14 @@ export function InventoryBrowser({
   initialType = "",
   initialBrand = "",
   showFilters = true,
+  items,
 }: {
   initialSize?: string;
   initialVehicle?: string;
   initialType?: string;
   initialBrand?: string;
   showFilters?: boolean;
+  items: TyreSku[];
 }) {
   const { addToQuote } = useApp();
   const [query, setQuery] = useState("");
@@ -54,9 +49,22 @@ export function InventoryBrowser({
     [vehicle],
   );
 
+  const tyreSizes = useMemo(
+    () => Array.from(new Set(items.map((item) => item.size))).sort(),
+    [items],
+  );
+  const tyreBrands = useMemo(
+    () => Array.from(new Set(items.map((item) => item.brand))).sort(),
+    [items],
+  );
+  const vehicleTypes = useMemo(
+    () => Array.from(new Set(items.map((item) => item.vehicleType))).sort(),
+    [items],
+  );
+
   const rows = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return inventory.filter((item: TyreSku) => {
+    return items.filter((item: TyreSku) => {
       if (needle && !`${item.sku} ${item.size} ${item.pattern} ${item.brand} ${item.fits}`.toLowerCase().includes(needle)) return false;
       if (size && item.size !== size) return false;
       if (vehicleType && item.vehicleType !== vehicleType) return false;
@@ -64,7 +72,7 @@ export function InventoryBrowser({
       if (vehicleSizes.length && !vehicleSizes.includes(item.size)) return false;
       return true;
     });
-  }, [query, size, vehicleType, brand, vehicleSizes]);
+  }, [query, size, vehicleType, brand, vehicleSizes, items]);
 
   function stockInfo(): { text: string; level: "check" } {
     return { text: "Confirm with workshop", level: "check" };
@@ -77,7 +85,6 @@ export function InventoryBrowser({
       ref: item.sku,
       label: `${item.size} ${item.loadSpeed}, ${item.brand} ${item.pattern}`,
       meta: `Fitted and balanced in about ${item.minutes} min`,
-      price: item.price,
       minutes: item.minutes,
     });
   }
@@ -98,22 +105,22 @@ export function InventoryBrowser({
         <aside className="filter-rail" data-open={filtersOpen} aria-label="Tyre filters">
           <div className="filter-rail-head">
             <h3>Filter stock</h3>
-            <button type="button" className="text-action" onClick={clearFilters}>Clear all</button>
-          </div>
-          <div className="filter-summary">
-            <span>
+            <span className="filter-count">
               {activeFilters === 0
                 ? "No filters set"
                 : `${activeFilters} ${activeFilters === 1 ? "filter" : "filters"} set`}
             </span>
+          </div>
+          <div className="filter-actions">
+            <button type="button" className="btn btn-outline btn-sm" onClick={clearFilters}>Clear all</button>
             <button
               type="button"
-              className="text-action"
+              className="btn btn-accent btn-sm"
               aria-expanded={filtersOpen}
               aria-controls="inventory-filter-fields"
               onClick={() => setFiltersOpen((open) => !open)}
             >
-              {filtersOpen ? "Hide filters" : "Edit filters"}
+              {filtersOpen ? "Hide filter" : "Filter"}
             </button>
           </div>
           <div className="filter-fields" id="inventory-filter-fields">

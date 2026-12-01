@@ -53,19 +53,13 @@ export const faqs: Faq[] = [
     category: "Payment",
     question: "How do I pay?",
     answer:
-      "USD cash or card at the counter when you collect. A quote request does not take payment and does not reserve stock.",
+      "Cash or card at the counter when you collect. A quote request does not take payment and does not reserve stock.",
   },
   {
     category: "Quotes",
     question: "Does a quote hold the tyres?",
     answer:
-      "No. It sends the part numbers and prices to the workshop. We confirm stock and the total by phone before anything is reserved.",
-  },
-  {
-    category: "Quotes",
-    question: "Are the prices on the website final?",
-    answer:
-      "No. Prices in the catalogue and service list are indicative. The workshop confirms stock, fitment and the final total before work starts.",
+      "No. It sends the part numbers to the workshop. We confirm stock and the work scope by phone before anything is reserved.",
   },
   {
     category: "Tyres",
